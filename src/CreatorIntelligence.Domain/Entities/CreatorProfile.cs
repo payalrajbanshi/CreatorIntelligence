@@ -9,13 +9,13 @@ public class CreatorProfile
 
     public string? Bio { get; set; }
 
-    public string ExperienceLevel { get; set; }
+    public string? ExperienceLevel { get; set; }
 
     public string? PreferredFormat { get; set; }
 
     public DateTime CreatedAt { get; set; }
 
-    public DateTime? UpdatedAt { get; set; }
+    public DateTime UpdatedAt { get; set; }
 
     
     public Creator Creator { get; set; } = null!;
