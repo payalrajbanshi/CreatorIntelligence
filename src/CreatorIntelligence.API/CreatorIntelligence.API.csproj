@@ -7,12 +7,12 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.1" />
+    <ProjectReference Include="..\CreatorIntelligence.Application\CreatorIntelligence.Application.csproj" />
+    <ProjectReference Include="..\CreatorIntelligence.Infrastructure\CreatorIntelligence.Infrastructure.csproj" />
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\CreatorIntelligence.Application\CreatorIntelligence.Application.csproj" />
-    <ProjectReference Include="..\CreatorIntelligence.Infrastructure\CreatorIntelligence.Infrastructure.csproj" />
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="10.2.3" />
   </ItemGroup>
 
 </Project>

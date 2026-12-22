@@ -62,6 +62,13 @@ public class CreatorRepository : ICreatorRepository
         _context.Creators.Update(creator);
         return Task.CompletedTask;
     }
+public async Task<bool> ExistsByUsernameAsync(
+    string username,
+    CancellationToken cancellationToken = default)
+{
+    return await _context.Creators
+        .AnyAsync(c => c.Username == username, cancellationToken);
+}
 
     public async Task SaveChangesAsync(
         CancellationToken cancellationToken = default)

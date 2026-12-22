@@ -9,6 +9,9 @@ public interface ICreatorRepository
     Task<Creator?> GetByEmailAsync(string email, CancellationToken cancellationToken = default);
 
     Task<bool> ExistsByEmailAsync(string email, CancellationToken cancellationToken = default);
+Task<bool> ExistsByUsernameAsync(
+    string username,
+    CancellationToken cancellationToken = default);
 
     Task AddAsync(Creator creator, CancellationToken cancellationToken = default);
 
