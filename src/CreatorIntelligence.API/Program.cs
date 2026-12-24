@@ -11,6 +11,7 @@ builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddScoped<
     ICreatorRegistrationService,
     CreatorRegistrationService>();
+builder.Services.AddScoped<ICreatorQueryService, CreatorQueryService>();
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
