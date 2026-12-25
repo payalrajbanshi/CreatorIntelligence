@@ -12,13 +12,15 @@ public class CreatorsController : ControllerBase
 {
     private readonly ICreatorRegistrationService _registrationService;
     private readonly ICreatorQueryService _creatorQueryService;
+    private readonly ICreatorProfileService _creatorProfileService;
 
     public CreatorsController(
-        ICreatorRegistrationService registrationService,
+        ICreatorRegistrationService registrationService, ICreatorProfileService creatorProfileService,
         ICreatorQueryService creatorQueryService)
     {
         _registrationService = registrationService;
         _creatorQueryService = creatorQueryService;
+        _creatorProfileService = creatorProfileService;
     }
 
     [HttpPost("register")]
@@ -65,5 +67,35 @@ public class CreatorsController : ControllerBase
             });
 
         return Ok(creator);
+    }
+
+    [HttpPut("{id:guid}/profile")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> UpdateProfile(
+    Guid id,
+    [FromBody] UpdateCreatorProfileRequest request,
+    CancellationToken cancellationToken)
+    {
+        try
+        {
+            var result = await _creatorProfileService.UpdateAsync(
+                id, request, cancellationToken);
+
+            if (result is null)
+                return NotFound(new { message = "Creator not found." });
+
+            return Ok(result);
+        }
+        catch (ValidationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Conflict(new { message = ex.Message });
+        }
     }
 }
