@@ -15,17 +15,20 @@ public class CreatorsController : ControllerBase
     private readonly ICreatorQueryService _creatorQueryService;
     private readonly ICreatorProfileService _creatorProfileService;
     private readonly ICreatorNicheService _creatorNicheService;
+    private readonly ICreatorPreferenceService _creatorPreferenceService;
     private readonly ICreatorContentStyleService _creatorContentStyleService;
 
     public CreatorsController(
         ICreatorRegistrationService registrationService, ICreatorProfileService creatorProfileService, 
-        ICreatorNicheService creatorNicheService, ICreatorQueryService creatorQueryService, ICreatorContentStyleService creatorContentStyleService)
+        ICreatorNicheService creatorNicheService, ICreatorQueryService creatorQueryService, ICreatorContentStyleService creatorContentStyleService,
+        ICreatorPreferenceService creatorPreferenceService)
     {
         _registrationService = registrationService;
         _creatorQueryService = creatorQueryService;
         _creatorProfileService = creatorProfileService;
         _creatorNicheService = creatorNicheService;
         _creatorContentStyleService = creatorContentStyleService;
+        _creatorPreferenceService = creatorPreferenceService;
     }
 
     [HttpPost("register")]
@@ -185,4 +188,41 @@ public class CreatorsController : ControllerBase
             return BadRequest(new { message = ex.Message });
         }
     }
+    [HttpGet("{id:guid}/preferences")]
+public async Task<IActionResult> GetPreferences(
+    Guid id,
+    CancellationToken cancellationToken)
+{
+    var preferences = await _creatorPreferenceService.GetPreferencesAsync(
+        id, cancellationToken);
+
+    if (preferences is null)
+        return NotFound("Creator not found.");
+
+    return Ok(preferences);
+}
+
+[HttpPut("{id:guid}/preferences")]
+public async Task<IActionResult> UpdatePreferences(
+    Guid id,
+    [FromBody] UpdateCreatorPreferencesRequest request,
+    CancellationToken cancellationToken)
+{
+    try
+    {
+        var preferences = await _creatorPreferenceService.UpdatePreferencesAsync(
+            id,
+            request.Preferences,
+            cancellationToken);
+
+        if (preferences is null)
+            return NotFound("Creator not found.");
+
+        return Ok(preferences);
+    }
+    catch (ValidationException ex)
+    {
+        return BadRequest(new { message = ex.Message });
+    }
+}
 }

@@ -1,4 +1,6 @@
 using CreatorIntelligence.Application.Abstractions.Repositories;
+using CreatorIntelligence.Application.Abstractions.Services;
+using CreatorIntelligence.Application.Services.Creators;
 using CreatorIntelligence.Infrastructure.Persistence;
 using CreatorIntelligence.Infrastructure.Persistence.Repositories;
 using Microsoft.EntityFrameworkCore;
@@ -26,6 +28,7 @@ public static class ServiceCollectionExtensions
             options.UseSqlServer(connectionString));
 
         services.AddScoped<ICreatorRepository, CreatorRepository>();
+        services.AddScoped<ICreatorPreferenceService, CreatorPreferenceService>();
 
         return services;
     }

@@ -30,9 +30,3 @@ public class CreatorProfileResponse
     public string? PreferredFormat { get; set; }
 }
 
-public class CreatorPreferenceResponse
-{
-    public string PreferenceType { get; set; } = string.Empty;
-
-    public string PreferenceValue { get; set; } = string.Empty;
-}
