@@ -14,6 +14,7 @@ builder.Services.AddScoped<
 
 builder.Services.AddScoped<ICreatorQueryService, CreatorQueryService>();
 builder.Services.AddScoped<ICreatorProfileService, CreatorProfileService>();
+builder.Services.AddScoped<ICreatorNicheService, CreatorNicheService>();
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
