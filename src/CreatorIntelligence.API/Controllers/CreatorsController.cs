@@ -15,15 +15,17 @@ public class CreatorsController : ControllerBase
     private readonly ICreatorQueryService _creatorQueryService;
     private readonly ICreatorProfileService _creatorProfileService;
     private readonly ICreatorNicheService _creatorNicheService;
+    private readonly ICreatorContentStyleService _creatorContentStyleService;
 
     public CreatorsController(
         ICreatorRegistrationService registrationService, ICreatorProfileService creatorProfileService, 
-        ICreatorNicheService creatorNicheService, ICreatorQueryService creatorQueryService)
+        ICreatorNicheService creatorNicheService, ICreatorQueryService creatorQueryService, ICreatorContentStyleService creatorContentStyleService)
     {
         _registrationService = registrationService;
         _creatorQueryService = creatorQueryService;
         _creatorProfileService = creatorProfileService;
         _creatorNicheService = creatorNicheService;
+        _creatorContentStyleService = creatorContentStyleService;
     }
 
     [HttpPost("register")]
@@ -135,6 +137,48 @@ public class CreatorsController : ControllerBase
                 return NotFound(new { message = "Creator not found." });
 
             return Ok(niches);
+        }
+        catch (ValidationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
+    [HttpGet("{id:guid}/content-styles")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetContentStyles(
+       Guid id,
+       CancellationToken cancellationToken)
+    {
+        var contentStyles =
+            await _creatorContentStyleService.GetContentStylesAsync(
+                id, cancellationToken);
+
+        if (contentStyles is null)
+            return NotFound(new { message = "Creator not found." });
+
+        return Ok(contentStyles);
+    }
+
+    [HttpPut("{id:guid}/content-styles")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> UpdateContentStyles(
+        Guid id,
+        [FromBody] UpdateCreatorContentStylesRequest request,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            var contentStyles =
+                await _creatorContentStyleService.UpdateContentStylesAsync(
+                    id, request.ContentStyles, cancellationToken);
+
+            if (contentStyles is null)
+                return NotFound(new { message = "Creator not found." });
+
+            return Ok(contentStyles);
         }
         catch (ValidationException ex)
         {
