@@ -1,0 +1,286 @@
+{
+    "total_references": 14,
+    "verified_references": 14,
+    "failed_references": 0,
+    "evidence": [
+        {
+            "video": "video1",
+            "requested_start": 0.0,
+            "requested_end": 3.84,
+            "status": "verified",
+            "validation_errors": [],
+            "transcript_segments": [
+                {
+                    "start": 0.0,
+                    "end": 3.84,
+                    "text": "If you're only in your 30s and 40s, but already think it's too late to be rich, you're wrong."
+                }
+            ],
+            "video_file": "video1.mp4",
+            "video_duration": 63.274375
+        },
+        {
+            "video": "video1",
+            "requested_start": 4.3,
+            "requested_end": 10.86,
+            "status": "verified",
+            "validation_errors": [],
+            "transcript_segments": [
+                {
+                    "start": 4.3,
+                    "end": 10.86,
+                    "text": "I'm Vivian, you're HBFF and your favorite Wall Street girlie, and here are the three steps you need to take right now to fast track yourself to financial success."
+                }
+            ],
+            "video_file": "video1.mp4",
+            "video_duration": 63.274375
+        },
+        {
+            "video": "video1",
+            "requested_start": 29.04,
+            "requested_end": 36.38,
+            "status": "verified",
+            "validation_errors": [],
+            "transcript_segments": [
+                {
+                    "start": 29.04,
+                    "end": 36.38,
+                    "text": "2. You need a hardcore budget. I'm not here to shame you for wanting the occasional latte, but you're going to have to make some sacrifices if you want to eventually retire."
+                }
+            ],
+            "video_file": "video1.mp4",
+            "video_duration": 63.274375
+        },
+        {
+            "video": "video1",
+            "requested_start": 56.92,
+            "requested_end": 58.78,
+            "status": "verified",
+            "validation_errors": [],
+            "transcript_segments": [
+                {
+                    "start": 56.92,
+                    "end": 58.78,
+                    "text": "Good luck, you got this!"
+                }
+            ],
+            "video_file": "video1.mp4",
+            "video_duration": 63.274375
+        },
+        {
+            "video": "video1",
+            "requested_start": 36.78,
+            "requested_end": 44.6,
+            "status": "verified",
+            "validation_errors": [],
+            "transcript_segments": [
+                {
+                    "start": 36.78,
+                    "end": 44.6,
+                    "text": "Typically, I recommend the 50-30-20 method for budgeting, but if you can get saving and investing closer to 40% of your income by cutting down needs and wants, you'll be in much better shape."
+                }
+            ],
+            "video_file": "video1.mp4",
+            "video_duration": 63.274375
+        },
+        {
+            "video": "video2",
+            "requested_start": 0.0,
+            "requested_end": 2.92,
+            "status": "verified",
+            "validation_errors": [],
+            "transcript_segments": [
+                {
+                    "start": 0.0,
+                    "end": 2.92,
+                    "text": "Stop scrolling for 60 seconds, I'm about to save your whole life."
+                }
+            ],
+            "video_file": "video2.mp4",
+            "video_duration": 76.8348125
+        },
+        {
+            "video": "video2",
+            "requested_start": 25.7,
+            "requested_end": 35.72,
+            "status": "verified",
+            "validation_errors": [],
+            "transcript_segments": [
+                {
+                    "start": 25.7,
+                    "end": 30.54,
+                    "text": "Take 15 seconds right now to designate a legacy contact, go to settings, hit your name,"
+                },
+                {
+                    "start": 30.98,
+                    "end": 34.94,
+                    "text": "sign in in security, scroll to the bottom where it says legacy contact, and then who"
+                },
+                {
+                    "start": 34.94,
+                    "end": 35.72,
+                    "text": "you pick is up to you."
+                }
+            ],
+            "video_file": "video2.mp4",
+            "video_duration": 76.8348125
+        },
+        {
+            "video": "video2",
+            "requested_start": 64.04,
+            "requested_end": 70.42,
+            "status": "verified",
+            "validation_errors": [],
+            "transcript_segments": [
+                {
+                    "start": 64.04,
+                    "end": 69.42,
+                    "text": "to leveling up your financial literacy, check out my app ASDALE for even more money knowledge"
+                },
+                {
+                    "start": 69.42,
+                    "end": 70.42,
+                    "text": "you never learned in school."
+                }
+            ],
+            "video_file": "video2.mp4",
+            "video_duration": 76.8348125
+        },
+        {
+            "video": "video2",
+            "requested_start": 59.76,
+            "requested_end": 72.44,
+            "status": "verified",
+            "validation_errors": [],
+            "transcript_segments": [
+                {
+                    "start": 59.76,
+                    "end": 64.04,
+                    "text": "Share this video with your legacy contact, and if this upcoming year is the year you commit"
+                },
+                {
+                    "start": 64.04,
+                    "end": 69.42,
+                    "text": "to leveling up your financial literacy, check out my app ASDALE for even more money knowledge"
+                },
+                {
+                    "start": 69.42,
+                    "end": 70.42,
+                    "text": "you never learned in school."
+                },
+                {
+                    "start": 70.7,
+                    "end": 72.44,
+                    "text": "Head to this URL to download ASDALE."
+                }
+            ],
+            "video_file": "video2.mp4",
+            "video_duration": 76.8348125
+        },
+        {
+            "video": "video3",
+            "requested_start": 4.2,
+            "requested_end": 8.08,
+            "status": "verified",
+            "validation_errors": [],
+            "transcript_segments": [
+                {
+                    "start": 4.2,
+                    "end": 8.08,
+                    "text": "people's money. And you follow me, Vivian, your rich VFF, and your favorite Wall Street girl who's"
+                }
+            ],
+            "video_file": "video3.mp4",
+            "video_duration": 63.3905
+        },
+        {
+            "video": "video3",
+            "requested_start": 33.02,
+            "requested_end": 37.64,
+            "status": "verified",
+            "validation_errors": [],
+            "transcript_segments": [
+                {
+                    "start": 33.02,
+                    "end": 37.64,
+                    "text": "been 2% of total capital, so 100 million goes in, 2 million annual fee while the money's invested."
+                }
+            ],
+            "video_file": "video3.mp4",
+            "video_duration": 63.3905
+        },
+        {
+            "video": "video3",
+            "requested_start": 12.44,
+            "requested_end": 16.46,
+            "status": "verified",
+            "validation_errors": [],
+            "transcript_segments": [
+                {
+                    "start": 12.88,
+                    "end": 16.46,
+                    "text": "She then leveled up by building her own brand, and now she's hitting boss level by investing in"
+                }
+            ],
+            "video_file": "video3.mp4",
+            "video_duration": 63.3905
+        },
+        {
+            "video": "video1",
+            "requested_start": 29.04,
+            "requested_end": 44.6,
+            "status": "verified",
+            "validation_errors": [],
+            "transcript_segments": [
+                {
+                    "start": 29.04,
+                    "end": 36.38,
+                    "text": "2. You need a hardcore budget. I'm not here to shame you for wanting the occasional latte, but you're going to have to make some sacrifices if you want to eventually retire."
+                },
+                {
+                    "start": 36.78,
+                    "end": 44.6,
+                    "text": "Typically, I recommend the 50-30-20 method for budgeting, but if you can get saving and investing closer to 40% of your income by cutting down needs and wants, you'll be in much better shape."
+                }
+            ],
+            "video_file": "video1.mp4",
+            "video_duration": 63.274375
+        },
+        {
+            "video": "video3",
+            "requested_start": 16.46,
+            "requested_end": 37.64,
+            "status": "verified",
+            "validation_errors": [],
+            "transcript_segments": [
+                {
+                    "start": 16.46,
+                    "end": 20.42,
+                    "text": "other people's brands. Private equity is when a group of investors, general partners, GPs,"
+                },
+                {
+                    "start": 20.66,
+                    "end": 24.56,
+                    "text": "get money from limited partners, LPs, and say, we're going to do all the legwork and research"
+                },
+                {
+                    "start": 24.56,
+                    "end": 28.72,
+                    "text": "to find good investments, and in return, you'll pay us a fee to invest with us. The typical PE"
+                },
+                {
+                    "start": 28.72,
+                    "end": 33.02,
+                    "text": "fund charges two types of fees, management, and performance. Management fees have historically"
+                },
+                {
+                    "start": 33.02,
+                    "end": 37.64,
+                    "text": "been 2% of total capital, so 100 million goes in, 2 million annual fee while the money's invested."
+                }
+            ],
+            "video_file": "video3.mp4",
+            "video_duration": 63.3905
+        }
+    ]
+}

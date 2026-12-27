@@ -26,11 +26,14 @@ public class CreatorIntelligenceDbContext : DbContext
     public DbSet<CreatorPreference> CreatorPreferences =>
         Set<CreatorPreference>();
 
+    public DbSet<Campaign> Campaigns => Set<Campaign>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
 
         modelBuilder.ApplyConfigurationsFromAssembly(
             typeof(CreatorIntelligenceDbContext).Assembly);
+
     }
 }
