@@ -1,10 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
-
-
 namespace CreatorIntelligence.Domain.Entities;
-
 public class Campaign
 {
     public Guid Id { get; set; }
@@ -30,4 +27,9 @@ public class Campaign
     public DateTime CreatedAt { get; set; }
 
     public DateTime UpdatedAt { get; set; }
+    public string KeyMessagesJson { get; set; } = "[]";
+
+    public string RequiredDeliverablesJson { get; set; } = "[]";
+
+    public string RestrictionsJson { get; set; } = "[]";
 }

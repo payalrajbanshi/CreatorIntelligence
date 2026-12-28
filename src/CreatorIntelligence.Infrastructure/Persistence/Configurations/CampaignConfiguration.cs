@@ -27,6 +27,7 @@ public class CampaignConfiguration : IEntityTypeConfiguration<Campaign>
             .IsRequired();
 
         builder.Property(c => c.ProductName)
+            .HasColumnName("ProductName")
             .HasMaxLength(200)
             .IsRequired();
 
@@ -34,6 +35,7 @@ public class CampaignConfiguration : IEntityTypeConfiguration<Campaign>
             .HasColumnType("nvarchar(max)");
 
         builder.Property(c => c.CampaignObjective)
+            .HasColumnName("CampaignObjective")
             .HasMaxLength(1000);
 
         builder.Property(c => c.TargetAudience)
@@ -55,13 +57,25 @@ public class CampaignConfiguration : IEntityTypeConfiguration<Campaign>
             .HasDefaultValueSql("SYSUTCDATETIME()");
 
         builder.Property(c => c.UpdatedAt)
-            .HasColumnType("datetime2")
-            .HasDefaultValueSql("SYSUTCDATETIME()");
+            .HasColumnType("datetime2");
 
         builder.HasIndex(c => c.Status)
             .HasDatabaseName("IX_Campaigns_Status");
 
         builder.HasIndex(c => c.CreatedAt)
             .HasDatabaseName("IX_Campaigns_CreatedAt");
+
+
+        builder.Property(c => c.KeyMessagesJson)
+    .HasColumnType("nvarchar(max)")
+    .IsRequired();
+
+        builder.Property(c => c.RequiredDeliverablesJson)
+            .HasColumnType("nvarchar(max)")
+            .IsRequired();
+
+        builder.Property(c => c.RestrictionsJson)
+            .HasColumnType("nvarchar(max)")
+            .IsRequired();
     }
 }

@@ -1,4 +1,5 @@
 ﻿
+using CreatorIntelligence.Application.Abstractions.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CreatorIntelligence.API.Controllers;
@@ -8,11 +9,19 @@ namespace CreatorIntelligence.API.Controllers;
 public class AiIntegrationController : ControllerBase
 {
     private readonly HttpClient _httpClient;
+    private readonly ICampaignAnalysisService _analysisService;
+    private readonly ICampaignAnalysisQueryService _queryService;
 
-    public AiIntegrationController(IHttpClientFactory httpClientFactory)
+    public AiIntegrationController(
+        IHttpClientFactory httpClientFactory,
+        ICampaignAnalysisService analysisService, 
+        ICampaignAnalysisQueryService queryService)
     {
         _httpClient = httpClientFactory.CreateClient();
         _httpClient.BaseAddress = new Uri("http://127.0.0.1:8000");
+
+        _analysisService = analysisService;
+        _queryService = queryService;
     }
 
     [HttpGet("health")]
@@ -39,7 +48,55 @@ public class AiIntegrationController : ControllerBase
         return await ForwardPythonRequest("/campaign/evidence");
     }
 
-    private async Task<IActionResult> ForwardPythonRequest(string endpoint)
+    [HttpPost("analyze")]
+    public async Task<IActionResult> AnalyzeCampaign(
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            await _analysisService.AnalyzeAndSaveAsync(
+                cancellationToken);
+
+            return Ok(new
+            {
+                message = "Creator Intelligence analysis saved successfully."
+            });
+        }
+        catch (HttpRequestException)
+        {
+            return StatusCode(
+                StatusCodes.Status503ServiceUnavailable,
+                new
+                {
+                    message = "Could not connect to Python AI service."
+                });
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(
+                StatusCodes.Status500InternalServerError,
+                new
+                {
+                    message = "Could not save campaign analysis.",
+                    detail = ex.Message
+                });
+        }
+    }
+    [HttpGet("latest-analysis")]
+    public async Task<IActionResult> GetLatestAnalysis(
+    CancellationToken cancellationToken)
+    {
+        var result = await _queryService.GetLatestAnalysisAsync(
+            cancellationToken);
+
+        if (result == null)
+            return NotFound(new { message = "No analysis found." });
+
+        return Ok(result);
+    }
+
+    private async Task<IActionResult> ForwardPythonRequest(
+        string endpoint)
     {
         try
         {
@@ -58,8 +115,10 @@ public class AiIntegrationController : ControllerBase
         {
             return StatusCode(
                 StatusCodes.Status503ServiceUnavailable,
-                new { message = "Could not connect to Python AI service." }
-            );
+                new
+                {
+                    message = "Could not connect to Python AI service."
+                });
         }
     }
 }
