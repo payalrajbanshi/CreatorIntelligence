@@ -1,25 +1,26 @@
 
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import ReactMarkdown from 'react-markdown'
 
 import {
-  ArrowDownToLine,
   Brain,
   CheckCircle2,
   ChevronRight,
   Clapperboard,
-  Clock3,
+  ClipboardCheck,
   FileText,
   LayoutDashboard,
   RefreshCw,
+  Upload,
   Sparkles,
   Users,
   Video,
+  X,
   XCircle,
 } from 'lucide-react'
 import './App.css'
 
-type Page = 'overview' | 'profile' | 'ideas' | 'evidence'
+type Page = 'overview' | 'profile' | 'ideas' | 'evidence' | 'submission'
 
 interface Creator {
   fullName: string
@@ -62,6 +63,48 @@ interface Analysis {
   evidence: Evidence[]
 }
 
+interface ComplianceEvidence {
+  start: number
+  end: number
+  quote?: string
+  word?: string
+}
+
+interface RequirementCheck {
+  requirement: string
+  status: string
+  explanation: string
+  feedback?: string
+  evidence?: ComplianceEvidence[]
+}
+
+interface RestrictionCheck {
+  restriction: string
+  status: string
+  explanation: string
+  evidence?: ComplianceEvidence[]
+}
+
+interface ComplianceReport {
+  keyMessageChecks: RequirementCheck[]
+  callToAction: RequirementCheck
+  restrictionChecks: RestrictionCheck[]
+  audienceRelevance: RequirementCheck
+  overallFeedback: string[]
+  durationCheck: {
+    requirement: string
+    status: string
+    actualDuration: number
+    explanation: string
+  }
+  visualCheck: {
+    requirement: string
+    status: string
+    explanation: string
+  }
+  overallStatus: string
+}
+
 const navigation: {
   id: Page
   label: string
@@ -71,6 +114,7 @@ const navigation: {
   { id: 'profile', label: 'Creator Profile', icon: Users },
   { id: 'ideas', label: 'Campaign Ideas', icon: Sparkles },
   { id: 'evidence', label: 'Video Evidence', icon: Video },
+  { id: 'submission', label: 'Submission Review', icon: ClipboardCheck },
 ]
 
 function formatDate(value?: string) {
@@ -111,6 +155,13 @@ function App() {
   const [loading, setLoading] = useState(true)
   const [runningAnalysis, setRunningAnalysis] = useState(false)
   const [error, setError] = useState('')
+  const [selectedFile, setSelectedFile] = useState<File | null>(null)
+  const [transcribing, setTranscribing] = useState(false)
+  const [analyzingSubmission, setAnalyzingSubmission] = useState(false)
+  const [submissionId, setSubmissionId] = useState('')
+  const [uploadedFileName, setUploadedFileName] = useState('')
+  const [submissionReport, setSubmissionReport] =
+    useState<ComplianceReport | null>(null)
 
   const loadAnalysis = useCallback(async () => {
     try {
@@ -168,6 +219,93 @@ function App() {
       )
     } finally {
       setRunningAnalysis(false)
+    }
+  }
+
+  const handleSubmissionFileChange = (file: File | null) => {
+    setSelectedFile(file)
+    setSubmissionId('')
+    setUploadedFileName('')
+    setSubmissionReport(null)
+  }
+
+  const resetSubmission = () => {
+    setSelectedFile(null)
+    setSubmissionId('')
+    setUploadedFileName('')
+    setSubmissionReport(null)
+  }
+
+  const uploadSubmission = async () => {
+    if (!selectedFile) {
+      setError('Please select an MP4 video first.')
+      return
+    }
+
+    try {
+      setTranscribing(true)
+      setError('')
+      setSubmissionReport(null)
+      setSubmissionId('')
+
+      const formData = new FormData()
+      formData.append('file', selectedFile)
+
+      const response = await fetch('/api/ai/submissions/transcribe', {
+        method: 'POST',
+        body: formData,
+      })
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(
+          data.detail || data.message || `Video transcription failed (${response.status}).`,
+        )
+      }
+
+      setSubmissionId(data.submissionId)
+      setUploadedFileName(data.originalFilename || selectedFile.name)
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : 'Could not upload video.',
+      )
+    } finally {
+      setTranscribing(false)
+    }
+  }
+
+  const analyzeSubmission = async () => {
+    if (!submissionId) return
+
+    try {
+      setAnalyzingSubmission(true)
+      setError('')
+
+      const response = await fetch(
+        `/api/ai/submissions/${submissionId}/analyze`,
+        { method: 'POST' },
+      )
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(
+          data.detail || data.message || `Compliance analysis failed (${response.status}).`,
+        )
+      }
+
+      if (!data.complianceReport) {
+        throw new Error('The API response did not contain a compliance report.')
+      }
+
+      setSubmissionReport(data.complianceReport)
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : 'Could not analyze submission.',
+      )
+    } finally {
+      setAnalyzingSubmission(false)
     }
   }
 
@@ -263,17 +401,19 @@ function App() {
               <span className="status-dot" />
               Connected
             </span>
-            <button
-              className="run-button"
-              onClick={runAnalysis}
-              disabled={runningAnalysis}
-            >
-              <RefreshCw
-                size={16}
-                className={runningAnalysis ? 'spin' : ''}
-              />
-              {runningAnalysis ? 'Analyzing...' : 'Run Analysis'}
-            </button>
+            {activePage !== 'submission' && (
+              <button
+                className="run-button"
+                onClick={runAnalysis}
+                disabled={runningAnalysis}
+              >
+                <RefreshCw
+                  size={16}
+                  className={runningAnalysis ? 'spin' : ''}
+                />
+                {runningAnalysis ? 'Analyzing...' : 'Run Analysis'}
+              </button>
+            )}
           </div>
         </header>
 
@@ -288,7 +428,20 @@ function App() {
             </div>
           )}
 
-          {!analysis ? (
+          {activePage === 'submission' ? (
+            <SubmissionPage
+              selectedFile={selectedFile}
+              submissionId={submissionId}
+              uploadedFileName={uploadedFileName}
+              transcribing={transcribing}
+              analyzing={analyzingSubmission}
+              report={submissionReport}
+              onFileChange={handleSubmissionFileChange}
+              onUpload={uploadSubmission}
+              onAnalyze={analyzeSubmission}
+              onReset={resetSubmission}
+            />
+          ) : !analysis ? (
             <EmptyState onRun={runAnalysis} running={runningAnalysis} />
           ) : (
             <>
@@ -590,6 +743,266 @@ function MarkdownPage({
 
 
 
+
+
+function SubmissionPage({
+  selectedFile,
+  submissionId,
+  uploadedFileName,
+  transcribing,
+  analyzing,
+  report,
+  onFileChange,
+  onUpload,
+  onAnalyze,
+  onReset,
+}: {
+  selectedFile: File | null
+  submissionId: string
+  uploadedFileName: string
+  transcribing: boolean
+  analyzing: boolean
+  report: ComplianceReport | null
+  onFileChange: (file: File | null) => void
+  onUpload: () => void
+  onAnalyze: () => void
+  onReset: () => void
+}) {
+  const passedCount =
+    report?.keyMessageChecks.filter((item) => item.status === 'passed').length ?? 0
+  const partialCount =
+    report?.keyMessageChecks.filter((item) => item.status === 'partial').length ?? 0
+  const missingCount =
+    report?.keyMessageChecks.filter((item) => item.status === 'missing').length ?? 0
+
+  return (
+    <section className="submission-page">
+      <div className="document-heading">
+        <div className="document-icon"><ClipboardCheck size={22} /></div>
+        <div>
+          <p className="section-eyebrow">CAMPAIGN FULFILMENT</p>
+          <h1>Submission Review</h1>
+          <p>Upload a creator video and check it against campaign requirements.</p>
+        </div>
+      </div>
+
+      <div className="panel submission-upload-panel">
+        <div className="panel-heading">
+          <div className="panel-icon purple"><Upload size={19} /></div>
+          <div>
+            <p className="section-eyebrow">NEW SUBMISSION</p>
+            <h3>Upload creator video</h3>
+          </div>
+        </div>
+
+        <label className="submission-file-picker">
+          <input
+            type="file"
+            accept="video/mp4,.mp4"
+            onChange={(event) => onFileChange(event.target.files?.[0] ?? null)}
+          />
+          <Video size={27} />
+          <strong>{selectedFile ? selectedFile.name : 'Choose an MP4 video'}</strong>
+          <span>
+            {selectedFile
+              ? `${(selectedFile.size / (1024 * 1024)).toFixed(1)} MB`
+              : 'MP4 format · Maximum 100 MB'}
+          </span>
+        </label>
+
+        <button
+          className="run-button"
+          onClick={onUpload}
+          disabled={!selectedFile || transcribing || analyzing}
+        >
+          <Upload size={16} />
+          {transcribing ? 'Transcribing video...' : 'Upload and transcribe'}
+        </button>
+
+        {submissionId && (
+          <div className="submission-upload-success">
+            <CheckCircle2 size={18} />
+            <div>
+              <strong>Video transcribed successfully</strong>
+              <p>{uploadedFileName}</p>
+              <span className="submission-id">Submission ID: {submissionId}</span>
+            </div>
+          </div>
+        )}
+
+        {submissionId && !report && (
+          <button
+            className="run-button submission-analyze-button"
+            onClick={onAnalyze}
+            disabled={analyzing}
+          >
+            <Brain size={16} />
+            {analyzing ? 'Analyzing compliance...' : 'Run compliance review'}
+          </button>
+        )}
+      </div>
+
+      {report && (
+        <div className="submission-results">
+          <div className="submission-result-heading">
+            <div>
+              <p className="section-eyebrow">AI COMPLIANCE REPORT</p>
+              <h2>Submission results</h2>
+              <p>Review campaign requirements and suggested improvements.</p>
+            </div>
+            <span className={`compliance-status ${getComplianceClass(report.overallStatus)}`}>
+              {report.overallStatus.replaceAll('_', ' ')}
+            </span>
+          </div>
+
+          <div className="compliance-summary">
+            <div className="compliance-summary-card">
+              <span>Passed messages</span>
+              <strong className="success-text">{passedCount}</strong>
+            </div>
+            <div className="compliance-summary-card">
+              <span>Partial messages</span>
+              <strong className="warning-text">{partialCount}</strong>
+            </div>
+            <div className="compliance-summary-card">
+              <span>Missing messages</span>
+              <strong className="danger-text">{missingCount}</strong>
+            </div>
+            <div className="compliance-summary-card">
+              <span>Video duration</span>
+              <strong>{report.durationCheck.actualDuration.toFixed(1)}s</strong>
+            </div>
+          </div>
+
+          <section className="panel compliance-section">
+            <p className="section-eyebrow">CAMPAIGN REQUIREMENTS</p>
+            <h3>Key message checks</h3>
+            {report.keyMessageChecks.map((item, index) => (
+              <ComplianceCheckCard key={index} item={item} />
+            ))}
+          </section>
+
+          <section className="panel compliance-section">
+            <p className="section-eyebrow">CALL TO ACTION</p>
+            <h3>Download / try the app</h3>
+            <ComplianceCheckCard item={report.callToAction} />
+          </section>
+
+          <section className="panel compliance-section">
+            <p className="section-eyebrow">CONTENT SAFETY</p>
+            <h3>Campaign restrictions</h3>
+            {report.restrictionChecks.map((item, index) => (
+              <div className="compliance-check" key={index}>
+                <div className="compliance-check-heading">
+                  <strong>{item.restriction}</strong>
+                  <span className={`compliance-status ${getComplianceClass(item.status)}`}>
+                    {item.status.replaceAll('_', ' ')}
+                  </span>
+                </div>
+                <p>{item.explanation}</p>
+                {item.evidence?.map((evidence, evidenceIndex) => (
+                  <p className="compliance-evidence-line" key={evidenceIndex}>
+                    {formatTime(evidence.start)}–{formatTime(evidence.end)} · {evidence.quote || evidence.word || ''}
+                  </p>
+                ))}
+              </div>
+            ))}
+          </section>
+
+          <section className="panel compliance-section">
+            <p className="section-eyebrow">AUDIENCE FIT</p>
+            <h3>Target audience relevance</h3>
+            <ComplianceCheckCard item={report.audienceRelevance} />
+          </section>
+
+          <section className="panel compliance-section">
+            <p className="section-eyebrow">VIDEO REQUIREMENTS</p>
+            <h3>Duration and visual review</h3>
+            <ComplianceCheckCard
+              item={{
+                requirement: report.durationCheck.requirement,
+                status: report.durationCheck.status,
+                explanation: report.durationCheck.explanation,
+              }}
+            />
+            <ComplianceCheckCard
+              item={{
+                requirement: report.visualCheck.requirement,
+                status: report.visualCheck.status,
+                explanation: report.visualCheck.explanation,
+              }}
+            />
+          </section>
+
+          <section className="panel compliance-section feedback-section">
+            <p className="section-eyebrow">NEXT STEPS FOR THE CREATOR</p>
+            <h3>Recommended improvements</h3>
+            <ol>
+              {report.overallFeedback.map((feedback, index) => (
+                <li key={index}>{feedback}</li>
+              ))}
+            </ol>
+          </section>
+
+          <button className="secondary-action" onClick={onReset}>
+            Review another video
+          </button>
+        </div>
+      )}
+    </section>
+  )
+}
+
+function getComplianceClass(status: string) {
+  switch (status.toLowerCase()) {
+    case 'passed':
+    case 'clear':
+      return 'passed'
+    case 'partial':
+    case 'manual_review':
+    case 'uncertain':
+      return 'partial'
+    case 'missing':
+    case 'potential_issue':
+    case 'needs_revision':
+      return 'missing'
+    default:
+      return 'neutral'
+  }
+}
+
+function ComplianceCheckCard({ item }: { item: RequirementCheck }) {
+  return (
+    <article className="compliance-check">
+      <div className="compliance-check-heading">
+        <strong>{item.requirement}</strong>
+        <span className={`compliance-status ${getComplianceClass(item.status)}`}>
+          {item.status.replaceAll('_', ' ')}
+        </span>
+      </div>
+      <p>{item.explanation}</p>
+
+      {item.evidence && item.evidence.length > 0 && (
+        <div className="compliance-evidence">
+          <strong>Transcript evidence</strong>
+          {item.evidence.map((evidence, index) => (
+            <p key={index}>
+              <span>{formatTime(evidence.start)}–{formatTime(evidence.end)}</span>
+              {evidence.quote || evidence.word || 'Transcript reference'}
+            </p>
+          ))}
+        </div>
+      )}
+
+      {item.feedback && (
+        <div className="compliance-feedback">
+          <strong>Suggested improvement</strong>
+          <p>{item.feedback}</p>
+        </div>
+      )}
+    </article>
+  )
+}
 
 function EvidencePage({
   groups,
