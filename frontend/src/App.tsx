@@ -19,6 +19,7 @@ import {
   XCircle,
 } from 'lucide-react'
 import './App.css'
+import SubmissionDashboard from './SubmissionDashboard'
 
 type Page = 'overview' | 'profile' | 'ideas' | 'evidence' | 'submission'
 
@@ -85,11 +86,29 @@ interface RestrictionCheck {
   evidence?: ComplianceEvidence[]
 }
 
+interface Verdict {
+  title: string
+  explanation: string
+}
+
+interface ReshootScene {
+  time: string
+  show: string
+  say: string
+}
+
+interface ReshootPlan {
+  estimatedDuration: number
+  scenes: ReshootScene[]
+}
+
 interface ComplianceReport {
   keyMessageChecks: RequirementCheck[]
   callToAction: RequirementCheck
   restrictionChecks: RestrictionCheck[]
   audienceRelevance: RequirementCheck
+  verdict?: Verdict
+  reshootPlan?: ReshootPlan
   overallFeedback: string[]
   durationCheck: {
     requirement: string
@@ -260,7 +279,9 @@ function App() {
 
       if (!response.ok) {
         throw new Error(
-          data.detail || data.message || `Video transcription failed (${response.status}).`,
+          data.detail ||
+            data.message ||
+            `Video transcription failed (${response.status}).`,
         )
       }
 
@@ -291,7 +312,9 @@ function App() {
 
       if (!response.ok) {
         throw new Error(
-          data.detail || data.message || `Compliance analysis failed (${response.status}).`,
+          data.detail ||
+            data.message ||
+            `Compliance analysis failed (${response.status}).`,
         )
       }
 
@@ -428,7 +451,13 @@ function App() {
             </div>
           )}
 
-          {activePage === 'submission' ? (
+          {activePage === 'submission' && submissionReport ? (
+            <SubmissionDashboard
+              report={submissionReport}
+              file={selectedFile}
+              onReset={resetSubmission}
+            />
+          ) : activePage === 'submission' ? (
             <SubmissionPage
               selectedFile={selectedFile}
               submissionId={submissionId}
@@ -441,6 +470,7 @@ function App() {
               onAnalyze={analyzeSubmission}
               onReset={resetSubmission}
             />
+         
           ) : !analysis ? (
             <EmptyState onRun={runAnalysis} running={runningAnalysis} />
           ) : (
@@ -560,11 +590,11 @@ function OverviewPage({
           icon={<Video size={20} />}
           label="Video references"
           value={String(analysis.evidence?.length ?? 0)}
-          detail="Timestamped references"
+          detail="Extracted from video"
         />
         <StatCard
           icon={<CheckCircle2 size={20} />}
-          label="Verified evidence"
+          label="Evidence segments extracted"
           value={String(verifiedCount)}
           detail={`${failedCount} not verified`}
         />
@@ -739,12 +769,6 @@ function MarkdownPage({
   )
 }
 
-
-
-
-
-
-
 function SubmissionPage({
   selectedFile,
   submissionId,
@@ -768,183 +792,398 @@ function SubmissionPage({
   onAnalyze: () => void
   onReset: () => void
 }) {
+  const [showFullReport, setShowFullReport] = useState(false)
+  const [showTeleprompter, setShowTeleprompter] = useState(false)
+  const [activeScene, setActiveScene] = useState(0)
+  const [scenes, setScenes] = useState<ReshootScene[]>([])
+
+  useEffect(() => {
+    setScenes(report?.reshootPlan?.scenes ?? [])
+    setShowFullReport(false)
+    setShowTeleprompter(false)
+    setActiveScene(0)
+  }, [report])
+
   const passedCount =
     report?.keyMessageChecks.filter((item) => item.status === 'passed').length ?? 0
-  const partialCount =
-    report?.keyMessageChecks.filter((item) => item.status === 'partial').length ?? 0
+
   const missingCount =
-    report?.keyMessageChecks.filter((item) => item.status === 'missing').length ?? 0
+    report?.keyMessageChecks.filter((item) => item.status !== 'passed').length ?? 0
+
+  const totalMessages = report?.keyMessageChecks.length ?? 0
+
+  const updateScene = (
+    index: number,
+    field: 'show' | 'say',
+    value: string,
+  ) => {
+    setScenes((current) =>
+      current.map((scene, sceneIndex) =>
+        sceneIndex === index ? { ...scene, [field]: value } : scene,
+      ),
+    )
+  }
+
+  const copyScript = async () => {
+    const script = scenes
+      .map((scene) => `${scene.time}\n${scene.say}`)
+      .join('\n\n')
+
+    try {
+      await navigator.clipboard.writeText(script)
+    } catch {
+      // Clipboard access may be unavailable in some browser contexts.
+    }
+  }
+
+  const verdictTitle =
+    report?.verdict?.title ||
+    (report?.overallStatus === 'needs_revision'
+      ? 'Your video needs a few changes.'
+      : 'Your submission has been reviewed.')
+
+  const verdictExplanation =
+    report?.verdict?.explanation ||
+    report?.overallFeedback?.[0] ||
+    'Review the campaign requirements below.'
 
   return (
     <section className="submission-page">
       <div className="document-heading">
-        <div className="document-icon"><ClipboardCheck size={22} /></div>
+        <div className="document-icon">
+          <ClipboardCheck size={22} />
+        </div>
         <div>
           <p className="section-eyebrow">CAMPAIGN FULFILMENT</p>
           <h1>Submission Review</h1>
-          <p>Upload a creator video and check it against campaign requirements.</p>
+          <p>See how your video performed and get a simple reshoot plan.</p>
         </div>
       </div>
 
-      <div className="panel submission-upload-panel">
-        <div className="panel-heading">
-          <div className="panel-icon purple"><Upload size={19} /></div>
-          <div>
-            <p className="section-eyebrow">NEW SUBMISSION</p>
-            <h3>Upload creator video</h3>
-          </div>
-        </div>
-
-        <label className="submission-file-picker">
-          <input
-            type="file"
-            accept="video/mp4,.mp4"
-            onChange={(event) => onFileChange(event.target.files?.[0] ?? null)}
-          />
-          <Video size={27} />
-          <strong>{selectedFile ? selectedFile.name : 'Choose an MP4 video'}</strong>
-          <span>
-            {selectedFile
-              ? `${(selectedFile.size / (1024 * 1024)).toFixed(1)} MB`
-              : 'MP4 format · Maximum 100 MB'}
-          </span>
-        </label>
-
-        <button
-          className="run-button"
-          onClick={onUpload}
-          disabled={!selectedFile || transcribing || analyzing}
-        >
-          <Upload size={16} />
-          {transcribing ? 'Transcribing video...' : 'Upload and transcribe'}
-        </button>
-
-        {submissionId && (
-          <div className="submission-upload-success">
-            <CheckCircle2 size={18} />
+      {!report && (
+        <div className="panel submission-upload-panel">
+          <div className="panel-heading">
+            <div className="panel-icon purple"><Upload size={19} /></div>
             <div>
-              <strong>Video transcribed successfully</strong>
-              <p>{uploadedFileName}</p>
-              <span className="submission-id">Submission ID: {submissionId}</span>
+              <p className="section-eyebrow">NEW SUBMISSION</p>
+              <h3>Upload creator video</h3>
             </div>
           </div>
-        )}
 
-        {submissionId && !report && (
+          <label className="submission-file-picker">
+            <input
+              type="file"
+              accept="video/mp4,.mp4"
+              onChange={(event) =>
+                onFileChange(event.target.files?.[0] ?? null)
+              }
+            />
+            <Video size={27} />
+            <strong>{selectedFile ? selectedFile.name : 'Choose an MP4 video'}</strong>
+            <span>
+              {selectedFile
+                ? `${(selectedFile.size / (1024 * 1024)).toFixed(1)} MB`
+                : 'MP4 format · Maximum 100 MB'}
+            </span>
+          </label>
+
           <button
-            className="run-button submission-analyze-button"
-            onClick={onAnalyze}
-            disabled={analyzing}
+            className="run-button"
+            onClick={onUpload}
+            disabled={!selectedFile || transcribing || analyzing}
           >
-            <Brain size={16} />
-            {analyzing ? 'Analyzing compliance...' : 'Run compliance review'}
+            <Upload size={16} />
+            {transcribing ? 'Transcribing video...' : 'Upload and transcribe'}
           </button>
-        )}
-      </div>
+
+          {submissionId && (
+            <div className="submission-upload-success">
+              <CheckCircle2 size={18} />
+              <div>
+                <strong>Video transcribed successfully</strong>
+                <p>{uploadedFileName}</p>
+                <span className="submission-id">Submission ID: {submissionId}</span>
+              </div>
+            </div>
+          )}
+
+          {submissionId && (
+            <button
+              className="run-button submission-analyze-button"
+              onClick={onAnalyze}
+              disabled={analyzing}
+            >
+              <Brain size={16} />
+              {analyzing ? 'Analyzing compliance...' : 'Run compliance review'}
+            </button>
+          )}
+        </div>
+      )}
 
       {report && (
         <div className="submission-results">
           <div className="submission-result-heading">
             <div>
-              <p className="section-eyebrow">AI COMPLIANCE REPORT</p>
+              <p className="section-eyebrow">YOUR VIDEO REVIEW</p>
               <h2>Submission results</h2>
-              <p>Review campaign requirements and suggested improvements.</p>
+              <p>{uploadedFileName}</p>
             </div>
             <span className={`compliance-status ${getComplianceClass(report.overallStatus)}`}>
               {report.overallStatus.replaceAll('_', ' ')}
             </span>
           </div>
 
-          <div className="compliance-summary">
-            <div className="compliance-summary-card">
-              <span>Passed messages</span>
-              <strong className="success-text">{passedCount}</strong>
+          <section
+            className={`verdict-card ${
+              report.overallStatus === 'needs_revision'
+                ? 'verdict-warning'
+                : 'verdict-success'
+            }`}
+          >
+            <div className="verdict-content">
+              <div className="verdict-icon">
+                {report.overallStatus === 'needs_revision' ? (
+                  <XCircle size={25} />
+                ) : (
+                  <CheckCircle2 size={25} />
+                )}
+              </div>
+              <div>
+                <h2>{verdictTitle}</h2>
+                <p>{verdictExplanation}</p>
+              </div>
             </div>
-            <div className="compliance-summary-card">
-              <span>Partial messages</span>
-              <strong className="warning-text">{partialCount}</strong>
+
+            {scenes.length > 0 && (
+              <button
+                className="run-button verdict-action"
+                onClick={() =>
+                  document.getElementById('director-mode')?.scrollIntoView({
+                    behavior: 'smooth',
+                  })
+                }
+              >
+                <Sparkles size={16} />
+                Get my reshoot plan
+                <ChevronRight size={16} />
+              </button>
+            )}
+          </section>
+
+          <div className="director-stats">
+            <div className="director-stat">
+              <CheckCircle2 size={19} />
+              <strong>{passedCount} / {totalMessages}</strong>
+              <span>Requirements met</span>
             </div>
-            <div className="compliance-summary-card">
-              <span>Missing messages</span>
-              <strong className="danger-text">{missingCount}</strong>
-            </div>
-            <div className="compliance-summary-card">
-              <span>Video duration</span>
+
+            <div className="director-stat">
+              <Video size={19} />
               <strong>{report.durationCheck.actualDuration.toFixed(1)}s</strong>
+              <span>Video duration</span>
+              <small>
+                {report.durationCheck.status === 'passed'
+                  ? 'Within limit'
+                  : 'Outside limit'}
+              </small>
+            </div>
+
+            <div className="director-stat">
+              <XCircle size={19} />
+              <strong>{missingCount}</strong>
+              <span>Messages to improve</span>
             </div>
           </div>
 
-          <section className="panel compliance-section">
-            <p className="section-eyebrow">CAMPAIGN REQUIREMENTS</p>
-            <h3>Key message checks</h3>
-            {report.keyMessageChecks.map((item, index) => (
-              <ComplianceCheckCard key={index} item={item} />
-            ))}
-          </section>
-
-          <section className="panel compliance-section">
-            <p className="section-eyebrow">CALL TO ACTION</p>
-            <h3>Download / try the app</h3>
-            <ComplianceCheckCard item={report.callToAction} />
-          </section>
-
-          <section className="panel compliance-section">
-            <p className="section-eyebrow">CONTENT SAFETY</p>
-            <h3>Campaign restrictions</h3>
-            {report.restrictionChecks.map((item, index) => (
-              <div className="compliance-check" key={index}>
-                <div className="compliance-check-heading">
-                  <strong>{item.restriction}</strong>
-                  <span className={`compliance-status ${getComplianceClass(item.status)}`}>
-                    {item.status.replaceAll('_', ' ')}
-                  </span>
+          {scenes.length > 0 && (
+            <section className="panel director-panel" id="director-mode">
+              <div className="director-heading">
+                <div className="panel-icon purple">
+                  <Clapperboard size={20} />
                 </div>
-                <p>{item.explanation}</p>
-                {item.evidence?.map((evidence, evidenceIndex) => (
-                  <p className="compliance-evidence-line" key={evidenceIndex}>
-                    {formatTime(evidence.start)}–{formatTime(evidence.end)} · {evidence.quote || evidence.word || ''}
+                <div>
+                  <p className="section-eyebrow">DIRECTOR MODE</p>
+                  <h2>Your reshoot plan</h2>
+                  <p>
+                    Follow this {report.reshootPlan?.estimatedDuration ?? 45}-second
+                    storyboard to improve your submission.
                   </p>
+                </div>
+              </div>
+
+              <div className="storyboard">
+                {scenes.map((scene, index) => (
+                  <article className="storyboard-scene" key={index}>
+                    <div className="scene-number">{index + 1}</div>
+
+                    <div className="scene-details">
+                      <span className="scene-time">{scene.time}</span>
+                      <label>WHAT TO SHOW</label>
+                      <textarea
+                        value={scene.show}
+                        onChange={(event) =>
+                          updateScene(index, 'show', event.target.value)
+                        }
+                        rows={2}
+                      />
+                    </div>
+
+                    <div className="scene-script">
+                      <label>WHAT TO SAY</label>
+                      <textarea
+                        value={scene.say}
+                        onChange={(event) =>
+                          updateScene(index, 'say', event.target.value)
+                        }
+                        rows={2}
+                      />
+                    </div>
+                  </article>
                 ))}
               </div>
-            ))}
+
+              <div className="director-actions">
+                <button
+                  className="run-button"
+                  onClick={() => void copyScript()}
+                >
+                  <FileText size={16} />
+                  Copy script
+                </button>
+
+                <button
+                  className="secondary-action"
+                  onClick={() => setShowTeleprompter((value) => !value)}
+                >
+                  <Video size={16} />
+                  {showTeleprompter ? 'Close teleprompter' : 'Open teleprompter'}
+                </button>
+              </div>
+
+              {showTeleprompter && scenes.length > 0 && (
+                <div className="teleprompter">
+                  <p className="section-eyebrow">TELEPROMPTER</p>
+                  <span>{scenes[activeScene]?.time}</span>
+                  <h2>{scenes[activeScene]?.say}</h2>
+
+                  <div className="teleprompter-controls">
+                    <button
+                      className="secondary-action"
+                      disabled={activeScene === 0}
+                      onClick={() => setActiveScene((value) => value - 1)}
+                    >
+                      Previous
+                    </button>
+                    <span>{activeScene + 1} / {scenes.length}</span>
+                    <button
+                      className="run-button"
+                      disabled={activeScene === scenes.length - 1}
+                      onClick={() => setActiveScene((value) => value + 1)}
+                    >
+                      Next scene
+                    </button>
+                  </div>
+                </div>
+              )}
+            </section>
+          )}
+
+          <section className="full-report-section">
+            <button
+              className="full-report-toggle"
+              onClick={() => setShowFullReport((value) => !value)}
+            >
+              <span>
+                <FileText size={18} />
+                {showFullReport ? 'Hide full report' : 'See full report'}
+              </span>
+              <ChevronRight
+                size={18}
+                className={showFullReport ? 'rotate-chevron' : ''}
+              />
+            </button>
+
+            {showFullReport && (
+              <div className="full-report-content">
+                <section className="panel compliance-section">
+                  <p className="section-eyebrow">CAMPAIGN REQUIREMENTS</p>
+                  <h3>Key message checks</h3>
+                  {report.keyMessageChecks.map((item, index) => (
+                    <ComplianceCheckCard key={index} item={item} />
+                  ))}
+                </section>
+
+                <section className="panel compliance-section">
+                  <p className="section-eyebrow">CALL TO ACTION</p>
+                  <h3>Download / try the app</h3>
+                  <ComplianceCheckCard item={report.callToAction} />
+                </section>
+
+                <section className="panel compliance-section">
+                  <p className="section-eyebrow">CONTENT SAFETY</p>
+                  <h3>Campaign restrictions</h3>
+                  {report.restrictionChecks.map((item, index) => (
+                    <div className="compliance-check" key={index}>
+                      <div className="compliance-check-heading">
+                        <strong>{item.restriction}</strong>
+                        <span className={`compliance-status ${getComplianceClass(item.status)}`}>
+                          {item.status.replaceAll('_', ' ')}
+                        </span>
+                      </div>
+                      <p>{item.explanation}</p>
+                      {item.evidence?.map((evidence, evidenceIndex) => (
+                        <p className="compliance-evidence-line" key={evidenceIndex}>
+                          {formatTime(evidence.start)}–{formatTime(evidence.end)} ·{' '}
+                          {evidence.quote || evidence.word || ''}
+                        </p>
+                      ))}
+                    </div>
+                  ))}
+                </section>
+
+                <section className="panel compliance-section">
+                  <p className="section-eyebrow">AUDIENCE FIT</p>
+                  <h3>Target audience relevance</h3>
+                  <ComplianceCheckCard item={report.audienceRelevance} />
+                </section>
+
+                <section className="panel compliance-section">
+                  <p className="section-eyebrow">VIDEO REQUIREMENTS</p>
+                  <h3>Duration and visual review</h3>
+                  <ComplianceCheckCard
+                    item={{
+                      requirement: report.durationCheck.requirement,
+                      status: report.durationCheck.status,
+                      explanation: report.durationCheck.explanation,
+                    }}
+                  />
+                  <ComplianceCheckCard
+                    item={{
+                      requirement: report.visualCheck.requirement,
+                      status: report.visualCheck.status,
+                      explanation: report.visualCheck.explanation,
+                    }}
+                  />
+                </section>
+
+                <section className="panel compliance-section feedback-section">
+                  <p className="section-eyebrow">NEXT STEPS</p>
+                  <h3>Recommended improvements</h3>
+                  <ol>
+                    {report.overallFeedback.map((feedback, index) => (
+                      <li key={index}>{feedback}</li>
+                    ))}
+                  </ol>
+                </section>
+              </div>
+            )}
           </section>
 
-          <section className="panel compliance-section">
-            <p className="section-eyebrow">AUDIENCE FIT</p>
-            <h3>Target audience relevance</h3>
-            <ComplianceCheckCard item={report.audienceRelevance} />
-          </section>
-
-          <section className="panel compliance-section">
-            <p className="section-eyebrow">VIDEO REQUIREMENTS</p>
-            <h3>Duration and visual review</h3>
-            <ComplianceCheckCard
-              item={{
-                requirement: report.durationCheck.requirement,
-                status: report.durationCheck.status,
-                explanation: report.durationCheck.explanation,
-              }}
-            />
-            <ComplianceCheckCard
-              item={{
-                requirement: report.visualCheck.requirement,
-                status: report.visualCheck.status,
-                explanation: report.visualCheck.explanation,
-              }}
-            />
-          </section>
-
-          <section className="panel compliance-section feedback-section">
-            <p className="section-eyebrow">NEXT STEPS FOR THE CREATOR</p>
-            <h3>Recommended improvements</h3>
-            <ol>
-              {report.overallFeedback.map((feedback, index) => (
-                <li key={index}>{feedback}</li>
-              ))}
-            </ol>
-          </section>
-
-          <button className="secondary-action" onClick={onReset}>
+          <button
+            className="secondary-action review-another-button"
+            onClick={onReset}
+          >
+            <RefreshCw size={16} />
             Review another video
           </button>
         </div>
@@ -1231,8 +1470,6 @@ function EvidencePage({
     </section>
   )
 }
-
-
 
 function EmptyState({
   onRun,
