@@ -370,3 +370,4 @@ FodyWeavers.xsd
 /ai-service/transcripts/*
 /ai-service/.env
 /ai-service/**/*.pyc
+
