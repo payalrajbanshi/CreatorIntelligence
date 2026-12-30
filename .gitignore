@@ -361,3 +361,12 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# Creator Intelligence - Python AI service
+/ai-service/.venv/
+/ai-service/__pycache__/
+/ai-service/**/__pycache__/
+/ai-service/uploads/*
+/ai-service/transcripts/*
+/ai-service/.env
+/ai-service/**/*.pyc

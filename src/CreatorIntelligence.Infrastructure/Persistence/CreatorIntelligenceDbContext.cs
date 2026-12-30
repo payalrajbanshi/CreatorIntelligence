@@ -1,8 +1,6 @@
 ﻿
 using CreatorIntelligence.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
-using System.Collections.Generic;
-using System.Reflection.Emit;
 
 namespace CreatorIntelligence.Infrastructure.Persistence;
 
@@ -26,11 +24,20 @@ public class CreatorIntelligenceDbContext : DbContext
     public DbSet<CreatorPreference> CreatorPreferences =>
         Set<CreatorPreference>();
 
+    public DbSet<CampaignAnalysisResult> CampaignAnalysisResults =>
+    Set<CampaignAnalysisResult>();
+
+    public DbSet<CampaignEvidence> CampaignEvidence =>
+        Set<CampaignEvidence>();
+
+    public DbSet<Campaign> Campaigns => Set<Campaign>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
 
         modelBuilder.ApplyConfigurationsFromAssembly(
             typeof(CreatorIntelligenceDbContext).Assembly);
+
     }
 }

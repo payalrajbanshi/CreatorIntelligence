@@ -1,0 +1,24 @@
+
+{
+  "campaign_name": "Student Budgeting App",
+  "product": "A mobile app that helps university students track spending, manage budgets, and build better saving habits.",
+  "campaign_goal": "Encourage university students to download and try the budgeting app.",
+  "target_audience": "University students aged 18-25 who struggle to manage their monthly expenses.",
+  "key_messages": [
+    "Track daily expenses easily",
+    "Set monthly budgets",
+    "Understand where your money goes",
+    "Build better saving habits"
+  ],
+  "required_deliverables": [
+    "One short-form vertical video",
+    "Duration between 30 and 60 seconds",
+    "Clear demonstration of the app",
+    "Call to action encouraging downloads"
+  ],
+  "restrictions": [
+    "Do not promise guaranteed financial results",
+    "Do not make unsupported claims",
+    "Keep the content educational and relatable"
+  ]
+}
