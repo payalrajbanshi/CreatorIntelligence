@@ -1,0 +1,8 @@
+.git
+.vs
+.vscode
+**/bin/
+**/obj/
+ai-service/
+node_modules/
+.env

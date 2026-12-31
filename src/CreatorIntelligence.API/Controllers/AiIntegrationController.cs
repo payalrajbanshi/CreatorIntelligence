@@ -18,8 +18,7 @@ public class AiIntegrationController : ControllerBase
         ICampaignAnalysisService analysisService,
         ICampaignAnalysisQueryService queryService)
     {
-        _httpClient = httpClientFactory.CreateClient();
-        _httpClient.BaseAddress = new Uri("http://127.0.0.1:8000");
+        _httpClient = httpClientFactory.CreateClient("PythonAI");
 
         _analysisService = analysisService;
         _queryService = queryService;
