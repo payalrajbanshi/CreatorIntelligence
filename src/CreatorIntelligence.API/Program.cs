@@ -6,6 +6,16 @@ using CreatorIntelligence.Infrastructure.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("Frontend", policy =>
+    {
+        policy
+            .WithOrigins("https://creatorintelligence.onrender.com")
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+    });
+});
 var pythonBaseUrl =
     builder.Configuration["PythonAI:BaseUrl"]
     ?? "http://127.0.0.1:8000";
@@ -65,6 +75,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseCors("Frontend");
 app.UseAuthorization();
 app.MapControllers();
 
