@@ -167,7 +167,7 @@ function parseJsonArray<T>(value?: string): T[] {
     return []
   }
 }
-
+const API_BASE_URL = 'https://creator-intelligence-api-2scu.onrender.com'
 function App() {
   const [activePage, setActivePage] = useState<Page>('overview')
   const [analysis, setAnalysis] = useState<Analysis | null>(null)
@@ -186,7 +186,7 @@ function App() {
     try {
       setError('')
 
-      const response = await fetch('/api/ai/latest-analysis')
+      const response = await fetch(`${API_BASE_URL}/api/ai/latest-analysis`)
 
       if (!response.ok) {
         if (response.status === 404) {
@@ -219,7 +219,7 @@ function App() {
       setRunningAnalysis(true)
       setError('')
 
-      const response = await fetch('/api/ai/analyze', {
+      const response = await fetch(`${API_BASE_URL}/api/ai/latest-analysis`, {
         method: 'POST',
       })
 
@@ -270,7 +270,7 @@ function App() {
       const formData = new FormData()
       formData.append('file', selectedFile)
 
-      const response = await fetch('/api/ai/submissions/transcribe', {
+      const response = await fetch(`${API_BASE_URL}/api/ai/submissions/transcribe`, {
         method: 'POST',
         body: formData,
       })
@@ -304,7 +304,7 @@ function App() {
       setError('')
 
       const response = await fetch(
-        `/api/ai/submissions/${submissionId}/analyze`,
+       `${API_BASE_URL}/api/ai/submissions/${submissionId}/analyze`,
         { method: 'POST' },
       )
 
