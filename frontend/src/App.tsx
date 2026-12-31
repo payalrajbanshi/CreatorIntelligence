@@ -219,7 +219,7 @@ function App() {
       setRunningAnalysis(true)
       setError('')
 
-      const response = await fetch(`${API_BASE_URL}/api/ai/latest-analysis`, {
+      const response = await fetch(`${API_BASE_URL}/api/ai/analyze`, {
         method: 'POST',
       })
 
