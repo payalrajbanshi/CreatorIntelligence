@@ -167,7 +167,8 @@ function parseJsonArray<T>(value?: string): T[] {
     return []
   }
 }
-const API_BASE_URL = 'https://creator-intelligence-api-2scu.onrender.com'
+// const API_BASE_URL = 'https://creator-intelligence-api-2scu.onrender.com'
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || ''
 function App() {
   const [activePage, setActivePage] = useState<Page>('overview')
   const [analysis, setAnalysis] = useState<Analysis | null>(null)
